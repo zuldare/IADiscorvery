@@ -1,36 +1,136 @@
 <div align="center">
 
-# 🧠 Claude Skills — Community Collection
+# 🧠 Claude Extensions — Community Collection
 
-**A curated collection of Claude skills for Java & Spring developers**
+**A curated collection of Claude Skills, Agents, Hooks & MCPs for Java & Spring developers**
 
-[![Skills](https://img.shields.io/badge/skills-1-6366f1?style=flat-square&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyQTEwIDEwIDAgMCAwIDIgMTJhMTAgMTAgMCAwIDAgMTAgMTAgMTAgMTAgMCAwIDAgMTAtMTBBMTAgMTAgMCAwIDAgMTIgMm0tMiAxNWwtNS01IDEuNDEtMS40MUwxMCAxNC4xN2w3LjU5LTcuNTlMMTkgOGwtOSA5eiIvPjwvc3ZnPg==)](./skills)
+[![Skills](https://img.shields.io/badge/skills-1-6366f1?style=flat-square)](./skills)
+[![Agents](https://img.shields.io/badge/agents-0-8b5cf6?style=flat-square)](./agents)
+[![Hooks](https://img.shields.io/badge/hooks-0-ec4899?style=flat-square)](./hooks)
+[![MCPs](https://img.shields.io/badge/mcps-0-f59e0b?style=flat-square)](./mcps)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Java](https://img.shields.io/badge/Java-17%2B-f97316?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-6db33f?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-0ea5e9?style=flat-square)](./CONTRIBUTING.md)
 
-[What are Skills?](#-what-are-claude-skills) · [Browse Skills](#-available-skills) · [How to Install](#-how-to-install) · [Contributing](#-contributing)
+[Concepts](#-extension-types-explained) · [Skills](#-skills) · [Agents](#-agents) · [Hooks](#-hooks) · [MCPs](#-mcps) · [Install](#-how-to-install) · [Contributing](#-contributing)
 
 </div>
 
 ---
 
-## 🤔 What are Claude Skills?
-
-[Claude Skills](https://support.claude.ai) are custom instruction sets that extend Claude's expertise in specific domains. Each skill is a `SKILL.md` file that can be installed in Claude.ai to give Claude deep, up-to-date knowledge about a particular technology stack, workflow, or framework.
-
-Think of them as **expert personas on demand** — instead of prompting Claude with context every time, you install a skill once and Claude knows exactly what framework versions you're using, what patterns to follow, and what pitfalls to avoid.
+## 🗂️ Repository Structure
 
 ```
-skills/
-└── spring-boot-4-pro/
-    └── SKILL.md       ← Install this in Claude.ai
+claude-extensions/
+├── skills/          ← Knowledge injection — expert context for Claude
+├── agents/          ← Autonomous workflows — Claude acts across multiple steps
+├── hooks/           ← Event-driven triggers — Claude reacts to specific actions
+└── mcps/            ← Model Context Protocol servers — external tool integrations
 ```
 
 ---
 
-## 📦 Available Skills
+## 🧩 Extension Types Explained
+
+Understanding when to use each type is the most important decision. Here's the full picture:
+
+### 🟣 Skills — *"Teach Claude to know"*
+
+A skill is a **markdown document** (`SKILL.md`) that is injected into Claude's context before every conversation. It gives Claude deep, stable knowledge about a specific domain without needing any execution, tools, or external calls.
+
+**Best for:** Framework expertise, version-specific patterns, migration guides, coding conventions, architectural guidelines.
+
+**Not ideal for:** Tasks that require acting on files, calling APIs, or iterating over dynamic data.
+
+```
+skills/
+└── spring-boot-4-pro/
+    └── SKILL.md        ← Claude reads this before answering you
+```
+
+> 💡 **Mental model:** A skill is like giving Claude a well-written internal wiki page before the conversation starts. It knows, but it doesn't act.
+
+---
+
+### 🟤 Agents — *"Teach Claude to act"*
+
+An agent is a Claude configuration that **executes multi-step workflows** using tools: reading files, calling APIs, running code, making decisions based on intermediate results, and iterating until a goal is reached.
+
+**Best for:** Automated code analysis, repository migrations, CI/CD integrations, multi-step data processing, anything that requires a loop of reason → act → observe.
+
+**Not ideal for:** Pure knowledge tasks — if Claude just needs to know something, a skill is lighter and faster.
+
+```
+agents/
+└── spring-migration-agent/
+    ├── AGENT.md            ← Goal, tools, constraints, output format
+    ├── system-prompt.md    ← System prompt for the agent
+    └── tools/              ← Tool definitions (OpenAPI specs, MCP configs)
+```
+
+> 💡 **Mental model:** An agent is like a junior developer who follows a runbook. It doesn't just advise — it opens files, runs commands, checks results, and reports back.
+
+---
+
+### 🟡 Hooks — *"Teach Claude to react"*
+
+Hooks are **event-driven triggers** that fire Claude automatically when something happens: a file is saved, a commit is pushed, a PR is opened, a test fails. They connect Claude to your development workflow at specific moments.
+
+**Best for:** Pre-commit code review, auto-generating changelog entries, commenting on PRs, triggering documentation updates when APIs change.
+
+**Not ideal for:** On-demand tasks — hooks are reactive, not proactive.
+
+```
+hooks/
+└── pr-review-hook/
+    ├── HOOK.md             ← Trigger condition and Claude's instructions
+    ├── trigger.yml         ← Event definition (GitHub Actions, git hook, etc.)
+    └── prompt.md           ← The prompt Claude receives on each trigger
+```
+
+> 💡 **Mental model:** A hook is like a CI step that calls Claude. It listens for a specific event in your workflow and fires a Claude prompt automatically when it happens.
+
+---
+
+### 🟠 MCPs — *"Teach Claude to connect"*
+
+MCP (Model Context Protocol) servers are **external tool integrations** that give Claude access to data sources and services: databases, REST APIs, internal tools, file systems, third-party platforms. An MCP server exposes a set of typed tools that Claude can call during a conversation.
+
+**Best for:** Connecting Claude to your company's internal systems, giving Claude live access to a database, wrapping an existing REST API so Claude can query it.
+
+**Not ideal for:** Static knowledge — if the data doesn't change, a skill is simpler.
+
+```
+mcps/
+└── spring-actuator-mcp/
+    ├── MCP.md              ← What this server exposes and how to configure it
+    ├── server.ts / .py     ← MCP server implementation
+    └── tools/              ← Tool definitions (name, inputs, outputs)
+```
+
+> 💡 **Mental model:** An MCP server is like a typed API adapter. Claude calls `get_pod_metrics(podName)` and your MCP server translates that into a real call to your Kubernetes cluster.
+
+---
+
+### When to use which?
+
+| Situation | Best choice |
+|---|---|
+| "Claude keeps using the wrong Spring Boot version" | **Skill** |
+| "I want Claude to review my PRs automatically" | **Hook** |
+| "I want Claude to migrate my project from Boot 3 to 4" | **Agent** |
+| "I want Claude to query our internal JIRA" | **MCP** |
+| "Claude should know our team's coding conventions" | **Skill** |
+| "I want Claude to run OpenRewrite and report what changed" | **Agent** |
+| "Claude should comment on new issues with triage suggestions" | **Hook** |
+| "I want Claude to read live metrics from our Spring Actuator" | **MCP** |
+
+---
+
+## 📚 Skills
+
+Skills inject stable, domain-specific knowledge into Claude before every conversation.
 
 ### ☕ Java & Spring Ecosystem
 
@@ -38,56 +138,83 @@ skills/
 |---|---|---|---|
 | [spring-boot-4-pro](./skills/spring-boot-4-pro/SKILL.md) | Expert in Spring Boot 4.x with the full updated ecosystem | Boot 4 · Framework 7 · Security 7 · Java 17-25 | ✅ Stable |
 
+**Planned skills:**
+- [ ] `spring-boot-4-postgres` — PostgreSQL + Spring Data JPA + Hibernate 7 patterns
+- [ ] `spring-cloud-northfields` — Spring Cloud 2025.0 deep dive
+- [ ] `graalvm-native-boot4` — GraalVM 25 native image with Spring Boot 4
+- [ ] `spring-ai` — Spring AI integration patterns
+- [ ] `java-25` — Java 25 language features and JVM improvements
+- [ ] `spring-modulith` — Modular monolith architecture with Spring Modulith 2.x
+
+---
+
+## 🤖 Agents
+
+Agents execute multi-step autonomous workflows using tools and iteration.
+
+*No agents yet — [contribute the first one!](./CONTRIBUTING.md)*
+
+**Planned agents:**
+- [ ] `spring-boot-migrator` — Analyse a project and run OpenRewrite migration from Boot 3.x to 4.x
+- [ ] `dependency-auditor` — Scan `pom.xml` / `build.gradle`, detect outdated deps, open PRs
+- [ ] `test-coverage-agent` — Identify untested code paths and generate JUnit 6 test stubs
+
+---
+
+## 🪝 Hooks
+
+Hooks fire Claude automatically when a specific event occurs in your workflow.
+
+*No hooks yet — [contribute the first one!](./CONTRIBUTING.md)*
+
+**Planned hooks:**
+- [ ] `pr-java-review` — Auto-review Java PRs for Boot 4 patterns, Security 7 compliance, test coverage
+- [ ] `commit-changelog` — Generate changelog entries from commit messages on merge to main
+- [ ] `openapi-drift-detector` — Trigger Claude when OpenAPI spec changes to update integration tests
+
+---
+
+## 🔌 MCPs
+
+MCP servers give Claude live access to external systems and data sources.
+
+*No MCPs yet — [contribute the first one!](./CONTRIBUTING.md)*
+
+**Planned MCPs:**
+- [ ] `spring-actuator-mcp` — Query live health, metrics and env from Spring Boot Actuator endpoints
+- [ ] `postgres-schema-mcp` — Expose DB schema and query execution to Claude for SQL assistance
+- [ ] `maven-central-mcp` — Real-time dependency version lookups from Maven Central
+
 ---
 
 ## 🚀 How to Install
 
-### Option A — Claude.ai UI (recommended)
+### Skills
 
 1. Open [claude.ai](https://claude.ai) → **Settings** → **Skills**
 2. Click **+ Add Skill**
-3. Copy the raw content of the `SKILL.md` you want
+3. Copy the raw content of the `SKILL.md` file you want
 4. Paste it and save
 
-### Option B — Direct link
+Claude will auto-activate the skill when your conversation matches its `description` field.
 
-Click the skill name in the table above → copy the raw file content → paste into Claude.ai Skills settings.
+### Agents
 
----
+Each agent folder contains a `AGENT.md` with setup instructions specific to that agent (Claude Code, Claude.ai Projects, or a custom runner).
 
-## 🧩 Skill Structure
+### Hooks
 
-Every skill in this repo follows the same layout:
+Each hook folder contains a `trigger.yml` (GitHub Actions, git hooks, or webhook config) and a `HOOK.md` explaining how to wire it to your repository.
 
-```
-skills/
-└── <skill-name>/
-    ├── SKILL.md          ← Main skill file (required)
-    └── resources/        ← Optional supplementary files
-        ├── examples/
-        └── references/
-```
+### MCPs
 
-### Anatomy of a SKILL.md
-
-```markdown
----
-name: skill-name
-description: When Claude should activate this skill and what it does.
-             The more precise, the better the auto-triggering.
----
-
-## Core content
-Instructions, patterns, code examples, version tables...
-```
-
-The `description` field is the trigger mechanism — Claude reads it to decide when to activate the skill automatically.
+Each MCP folder contains a `MCP.md` with server setup instructions and how to connect it to Claude via Settings → Integrations.
 
 ---
 
-## 🛠️ Skill Details
+## 🛠️ Extension Details
 
-### [spring-boot-4-pro](./skills/spring-boot-4-pro/SKILL.md)
+### [spring-boot-4-pro](./skills/spring-boot-4-pro/SKILL.md) · Skill
 
 > Expert guidance for Spring Boot 4.x development and migration from Boot 3.x
 
@@ -97,9 +224,7 @@ The `description` field is the trigger mechanism — Claude reads it to decide w
 - Native API Versioning, HTTP Service Clients, OpenTelemetry starter
 - Spring Security 7 patterns (unified OAuth2 Authorization Server)
 - Jackson 3 migration (`com.fasterxml.jackson` → `tools.jackson`)
-- JSpecify null-safety integration
-- OpenRewrite automated migration recipes
-- Modularized starters and test dependency changes
+- JSpecify null-safety, OpenRewrite recipes, modularized starters
 - Testcontainers 2.x + `@MockitoBean` / `@MockitoSpyBean`
 
 **Java:** 17 min · 21 LTS recommended · 25 supported  
@@ -109,46 +234,36 @@ The `description` field is the trigger mechanism — Claude reads it to decide w
 
 ## 🤝 Contributing
 
-Contributions are very welcome! This collection grows with the community.
+Contributions are very welcome across all four extension types.
 
-### Adding a new skill
+### Folder conventions
 
-1. Fork this repository
-2. Create a folder under `skills/<your-skill-name>/`
-3. Add a `SKILL.md` following the structure above
-4. Update the **Available Skills** table in this README
-5. Open a Pull Request with a short description of what the skill covers
+```
+skills/<skill-name>/SKILL.md
+agents/<agent-name>/AGENT.md
+hooks/<hook-name>/HOOK.md
+mcps/<mcp-name>/MCP.md
+```
 
-### Guidelines
+### General guidelines
 
-- **Be specific** — skills focused on a concrete stack version are more useful than generic ones
+- **Be specific** — extensions focused on a concrete stack version are more useful than generic ones
 - **Use real sources** — base version numbers and APIs on official release notes, not assumptions
-- **Include code examples** — before/after patterns are especially valuable for migration skills
-- **Keep it concise** — under 500 lines is the sweet spot; use `resources/` for supplementary content
-- **Test it** — install the skill yourself and verify Claude behaves as expected
+- **Include code examples** — before/after patterns are especially valuable for migration content
+- **Test it** — install or run the extension yourself before opening a PR
+- **Update this README** — add a row to the right table and a detail section below
 
-### What makes a good skill?
+### PR title convention
 
-| ✅ Good | ❌ Avoid |
-|---|---|
-| Specific stack versions (`Spring Boot 4.0`, `Hibernate 7.1`) | Vague scopes ("Java backend") |
-| Breaking change tables with before/after | Outdated version numbers |
-| Official links as sources | Assumptions without verification |
-| Trigger description that matches how devs phrase questions | Overly broad description |
+```
+feat(skill): add spring-cloud-northfields
+feat(agent): add spring-boot-migrator
+feat(hook): add pr-java-review
+feat(mcp): add spring-actuator-mcp
+fix(skill): update spring-boot-4-pro to Boot 4.1
+```
 
----
-
-## 📋 Roadmap
-
-Skills planned or in progress:
-
-- [ ] `spring-boot-4-postgres` — PostgreSQL + Spring Data JPA 3.x + Hibernate 7 patterns
-- [ ] `spring-cloud-northfields` — Spring Cloud 2025.0 deep dive
-- [ ] `graalvm-native-boot4` — GraalVM 25 native image with Spring Boot 4
-- [ ] `spring-ai` — Spring AI integration patterns
-- [ ] `java-25` — Java 25 language features and JVM improvements
-
-Have a skill you'd like to see? [Open an issue](../../issues/new) and describe what it should cover.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full guide.
 
 ---
 
@@ -156,7 +271,7 @@ Have a skill you'd like to see? [Open an issue](../../issues/new) and describe w
 
 MIT © — see [LICENSE](./LICENSE) for details.
 
-Skills are contributed by the community and maintained collaboratively. Always verify skill content against official documentation before use in production.
+Extensions are contributed by the community and maintained collaboratively. Always verify content against official documentation before use in production.
 
 ---
 
