@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "code-metrics report",
+  "type": "object",
+  "required": ["schemaVersion", "meta", "thresholds", "summary", "packages", "packageCycles", "classes", "methods", "hotspots", "delta"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "meta": {
+      "type": "object",
+      "required": ["repo", "root", "modules", "sha", "timestamp", "mode", "tools", "warnings"],
+      "properties": {
+        "repo": { "type": "string" },
+        "root": { "type": "string" },
+        "modules": { "type": "array", "items": { "type": "string" } },
+        "sha": { "type": "string" },
+        "branch": { "type": ["string", "null"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "mode": { "enum": ["full", "package", "diff"] },
+        "package": { "type": ["string", "null"] },
+        "base": { "type": ["string", "null"] },
+        "changedFiles": { "type": ["array", "null"], "items": { "type": "string" } },
+        "tools": {
+          "type": "object",
+          "properties": { "pmd": { "type": "string" }, "jacoco": { "type": ["string", "null"] }, "java": { "type": "string" }, "javaVersionAnalyzed": { "type": "string" } }
+        },
+        "auxClasspath": { "type": "boolean" },
+        "durationMs": { "type": "integer" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "thresholds": { "type": "object", "additionalProperties": { "type": ["number", "string"] } },
+    "summary": {
+      "type": "object",
+      "required": ["classes", "methods", "packages", "linesOfCode", "critical", "warn", "dataClasses", "cycles"],
+      "properties": {
+        "classes": { "type": "integer" },
+        "methods": { "type": "integer" },
+        "packages": { "type": "integer" },
+        "linesOfCode": { "type": "integer" },
+        "critical": { "type": "integer" },
+        "warn": { "type": "integer" },
+        "dataClasses": { "type": "integer" },
+        "coverage": { "oneOf": [{ "$ref": "#/$defs/coverage" }, { "type": "null" }] },
+        "coverageUnavailableReason": { "type": ["string", "null"] },
+        "duplication": {
+          "oneOf": [
+            { "type": "object", "properties": { "ratio": { "type": "number" }, "blocks": { "type": "integer" }, "severity": { "$ref": "#/$defs/severity" } } },
+            { "type": "null" }
+          ]
+        },
+        "cycles": { "type": "integer" }
+      }
+    },
+    "tests": {
+      "oneOf": [
+        { "type": "object", "required": ["run", "failures", "errors", "skipped", "durationMs"],
+          "properties": { "run": { "type": "integer" }, "failures": { "type": "integer" }, "errors": { "type": "integer" }, "skipped": { "type": "integer" }, "durationMs": { "type": "integer" } } },
+        { "type": "null" }
+      ]
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "types", "abstractTypes", "ca", "ce", "instability", "abstractness", "distance", "severity", "findings"],
+        "properties": {
+          "name": { "type": "string" }, "module": { "type": ["string", "null"] },
+          "types": { "type": "integer" }, "abstractTypes": { "type": "integer" },
+          "ca": { "type": "integer" }, "ce": { "type": "integer" },
+          "instability": { "type": "number" }, "abstractness": { "type": "number" }, "distance": { "type": "number" },
+          "coverage": { "oneOf": [{ "$ref": "#/$defs/coverage" }, { "type": "null" }] },
+          "severity": { "$ref": "#/$defs/severity" },
+          "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+        }
+      }
+    },
+    "packageCycles": {
+      "type": "array",
+      "items": { "type": "object", "required": ["packages", "severity"],
+        "properties": { "packages": { "type": "array", "items": { "type": "string" }, "minItems": 2 }, "severity": { "const": "critical" }, "suggestedAction": { "type": "string" } } }
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fqn", "module", "file", "kind", "dataClass", "wmc", "fanOut", "loc", "methodsCount", "methodStats", "churn", "severity", "hotspotScore", "findings"],
+        "properties": {
+          "fqn": { "type": "string" }, "module": { "type": "string" }, "file": { "type": "string" },
+          "kind": { "enum": ["class", "abstract", "interface", "enum", "record", "annotation"] },
+          "dataClass": { "type": "boolean" },
+          "wmc": { "type": "integer" }, "fanOut": { "type": "integer" },
+          "tcc": { "type": ["number", "null"] }, "woc": { "type": ["number", "null"] },
+          "noam": { "type": "integer" }, "nopa": { "type": "integer" }, "atfd": { "type": "integer" },
+          "loc": { "type": "integer" }, "ncss": { "type": "integer" },
+          "dit": { "type": ["integer", "null"] }, "rfc": { "type": "integer" }, "methodsCount": { "type": "integer" },
+          "methodStats": { "type": "object",
+            "properties": { "count": { "type": "integer" }, "cycloMax": { "type": "integer" }, "cycloAvg": { "type": "number" }, "cognitiveMax": { "type": "integer" }, "locMax": { "type": "integer" }, "nestingMax": { "type": "integer" } } },
+          "coverage": { "oneOf": [{ "$ref": "#/$defs/coverage" }, { "type": "null" }] },
+          "churn": { "type": "integer" },
+          "severity": { "$ref": "#/$defs/severity" },
+          "hotspotScore": { "type": "number" },
+          "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+        }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "class", "name", "signature", "line", "endLine", "cyclo", "cognitive", "npath", "ncss", "loc", "params", "nesting", "severity", "findings"],
+        "properties": {
+          "id": { "type": "string" }, "class": { "type": "string" }, "name": { "type": "string" }, "signature": { "type": "string" },
+          "line": { "type": "integer" }, "endLine": { "type": "integer" },
+          "cyclo": { "type": "integer" }, "cognitive": { "type": "integer" }, "npath": { "type": "integer" },
+          "ncss": { "type": "integer" }, "loc": { "type": "integer" }, "params": { "type": "integer" }, "nesting": { "type": "integer" },
+          "coverage": { "oneOf": [{ "$ref": "#/$defs/coverage" }, { "type": "null" }] },
+          "severity": { "$ref": "#/$defs/severity" },
+          "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+        }
+      }
+    },
+    "duplication": {
+      "oneOf": [
+        { "type": "object", "required": ["ratio", "duplicatedLines", "totalLines", "minimumTokens", "blocks"],
+          "properties": {
+            "ratio": { "type": "number" }, "duplicatedLines": { "type": "integer" }, "totalLines": { "type": "integer" }, "minimumTokens": { "type": "integer" },
+            "suggestedAction": { "type": "string" },
+            "blocks": { "type": "array", "items": { "type": "object",
+              "properties": { "lines": { "type": "integer" }, "tokens": { "type": "integer" },
+                "occurrences": { "type": "array", "items": { "type": "object", "properties": { "file": { "type": "string" }, "line": { "type": "integer" }, "endLine": { "type": "integer" } } } } } } }
+          } },
+        { "type": "null" }
+      ]
+    },
+    "hotspots": {
+      "type": "array",
+      "items": { "type": "object", "required": ["rank", "class", "score", "wmc", "churn", "reasons", "suggestedAction"],
+        "properties": {
+          "rank": { "type": "integer" }, "class": { "type": "string" }, "score": { "type": "number" },
+          "missedComplexity": { "type": ["integer", "null"] }, "wmc": { "type": "integer" }, "lineCoverage": { "type": ["number", "null"] }, "churn": { "type": "integer" },
+          "reasons": { "type": "array", "items": { "type": "string" } }, "suggestedAction": { "type": "string" }
+        } }
+    },
+    "delta": {
+      "type": "object",
+      "properties": { "previous": { "oneOf": [{ "$ref": "#/$defs/delta" }, { "type": "null" }] }, "baseline": { "oneOf": [{ "$ref": "#/$defs/delta" }, { "type": "null" }] } }
+    }
+  },
+  "$defs": {
+    "severity": { "enum": ["ok", "warn", "critical"] },
+    "coverage": {
+      "type": "object",
+      "required": ["line", "linesCovered", "linesMissed", "missedComplexity", "totalComplexity"],
+      "properties": {
+        "line": { "type": "number" }, "branch": { "type": ["number", "null"] },
+        "linesCovered": { "type": "integer" }, "linesMissed": { "type": "integer" },
+        "missedComplexity": { "type": "integer" }, "totalComplexity": { "type": "integer" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["metric", "value", "severity", "suggestedAction"],
+      "properties": { "metric": { "type": "string" }, "value": { "type": ["number", "null"] }, "threshold": { "type": ["number", "null"] }, "severity": { "$ref": "#/$defs/severity" }, "suggestedAction": { "type": "string" } }
+    },
+    "delta": {
+      "type": "object",
+      "required": ["timestamp", "sha", "mode", "comparable", "added", "removed", "improved", "worsened"],
+      "properties": {
+        "timestamp": { "type": ["string", "null"] }, "sha": { "type": ["string", "null"] }, "mode": { "type": ["string", "null"] }, "comparable": { "type": "boolean" },
+        "critical": { "type": ["integer", "null"] }, "warn": { "type": ["integer", "null"] }, "coverageLine": { "type": ["number", "null"] },
+        "criticalDelta": { "type": ["integer", "null"] }, "warnDelta": { "type": ["integer", "null"] },
+        "added": { "type": "array", "items": { "type": "string" } }, "removed": { "type": "array", "items": { "type": "string" } },
+        "improved": { "type": "array", "items": { "type": "object" } }, "worsened": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

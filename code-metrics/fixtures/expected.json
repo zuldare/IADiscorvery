@@ -1,0 +1,22 @@
+{
+  "_comment": "Valores esperados al analizar fixtures/sample-project. Cada clave es una ruta simplificada dentro de latest.json que scripts/selftest.sh comprueba.",
+  "summary.classes": 3,
+  "summary.packages": 3,
+  "summary.cycles": 1,
+  "summary.dataClasses": 1,
+  "packageCycles[0].packages": ["demo.core", "demo.util"],
+  "class[demo.model.Customer].dataClass": true,
+  "class[demo.model.Customer].noam": 12,
+  "class[demo.core.OrderProcessor].dataClass": false,
+  "method[demo.core.OrderProcessor#classify/6].cyclo": 5,
+  "method[demo.core.OrderProcessor#classify/6].params": 6,
+  "method[demo.core.OrderProcessor#classify/6].nesting": 1,
+  "method[demo.core.OrderProcessor#nested/1].nesting": 4,
+  "method[demo.core.OrderProcessor#nested/1].cyclo": 5,
+  "method[demo.core.OrderProcessor#complex/1].cyclo": 11,
+  "method[demo.core.OrderProcessor#complex/1].severity": "critical",
+  "duplication.blocks.length>=": 1,
+  "tests.run": 3,
+  "tests.failures": 0,
+  "summary.coverage.line>": 0
+}
